@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <style>
+    body { font-family: Tahoma, sans-serif; margin: 0; background: #f4f4f4; font-size: 15px; }
+    .kop-container { background: white; padding: 20px; display: flex; align-items: center; border-bottom: 2px solid #ccc; }
+    .logo-instansi { width: 80px; height: auto; margin-right: 20px; }
+    .judul-text h1 { margin: 0; font-size: 24px; color: #003366; }
+    .judul-text p { margin: 5px 0 0; color: #666; font-weight: bold; }
+    .top-bar { background: #0056b3; padding: 15px 20px; border-bottom: 4px solid #003366; position: sticky; top: 0; display: flex; align-items: center; gap: 10px; z-index: 100; }
+    input, select, button { font-family: Tahoma; font-size: 15px; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+    .btn-reset { background: #ffc107; color: #000; cursor: pointer; border: none; font-weight: bold; }
+    .badge-total { background: #ffffff; color: #0056b3; padding: 10px 15px; border-radius: 4px; font-weight: bold; margin-left: auto; border: 1px solid #003366; }
+    
+    .container { padding: 20px; }
+    table { width: 100%; border-collapse: collapse; background: white; box-shadow: 0 4px 8px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
+    th { background: #0056b3; color: white; padding: 15px; text-align: left; text-transform: uppercase; font-size: 13px; border-right: 1px solid #004494; }
+    td { padding: 12px 15px; border-bottom: 1px solid #eee; vertical-align: middle; color: #333; }
+    
+    .col-usulan { width: 160px; padding: 12px 15px !important; text-align: right; }
+    .inp-shr { 
+      width: 100%; 
+      text-align: right; 
+      font-weight: bold; 
+      font-family: Tahoma, sans-serif;
+      border: none; 
+      padding: 0 !important; 
+      margin: 0;
+      color: #333; 
+      font-size: 15px;
+      background: transparent;
+      border-bottom: 1px solid #0056b3;
+      border-radius: 0;
+    }
+    .inp-shr:focus { outline: none; border-bottom: 2px solid #ffc107; background: #fffde7; }
+    
+    .unit-box { padding: 5px 10px; border-radius: 4px; font-weight: bold; font-size: 13px; display: inline-block; }
+    .text-end { text-align: right; }
+    
+    #loader { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: white; display: flex; justify-content: center; align-items: center; z-index: 999; font-weight: bold; }
+    #msg { position: fixed; bottom: 20px; right: 20px; background: #28a745; color: white; padding: 10px 20px; display: none; border-radius: 5px; z-index: 1001; }
+  </style>
+</head>
+<body>
+
+<div id="loader">MENGAMBIL DATA...</div>
+
+<style>
+  .kop-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    font-family: sans-serif;
+  }
+
+  /* Perbaikan Gambar agar pasti muncul */
+  .kop-container img {
+    width: 800px;
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin-bottom: 10px;
+  }
+
+  /* Kotak pembungkus teks agar lebarnya sama dengan gambar */
+  .judul-text {
+    width: 800px;
+    max-width: 100%;
+    text-align: center; /* Judul & Periode tetap tengah */
+  }
+
+  .judul-text h1 {
+    margin: 5px 0;
+    font-size: 24px;
+    color: #004085; /* Warna biru sesuai gambar */
+  }
+
+  /* Memberi jarak 1 spasi (sekitar 25px - 30px) */
+  .periode-spasi {
+    margin-bottom: 30px; 
+    display: block;
+  }
+
+  /* MEMAKSA RATA KIRI */
+  .rata-kiri {
+    text-align: left !important;
+    display: block;
+    width: 100%;
+    margin-top: 0;
+  }
+</style>
+
+<div class="kop-container">
+  <!-- Pastikan link gambar ini benar -->
+  <a href="https://ibb.co.com/xR9029C"><img src="https://i.ibb.co.com/5fpy1pM/Kop-WASPADA-Warna.png" alt="Kop-WASPADA-Warna" border="0"></a>
+  
+  <div class="judul-text">
+    <h1>PEMBAGIAN DAN USULAN SHR 2026</h1>
+    <span class="periode-spasi">Periode April 2025 s.d. Maret 2026</span>
+    
+    <p class="rata-kiri">Untuk memudahkan pengisian silakan ketik nama atau pilih unit kerja</p>
+  </div>
+</div>
+
+
+<div class="top-bar">
+  <input type="text" id="srch" placeholder="Cari Nama / Unit..." onkeyup="tampil()" style="width: 350px">
+  <select id="fltr" onchange="tampil()" style="width: 250px">
+    <option value="">-- Semua Unit Kerja --</option>
+  </select>
+  <button class="btn-reset" onclick="reset()">RESET DATA</button>
+  <div class="badge-total">TOTAL: <span id="count">0</span> PERSONIL</div>
+</div>
+
+<div class="container">
+  <table>
+    <thead>
+      <tr>
+        <th style="text-align:center">No</th>
+        <th>Nama Personil</th>
+        <th>Unit Kerja</th>
+        <th style="text-align:center">Qty</th>
+        <th class="text-end">Setoran</th>
+        <th class="text-end">SHR</th>
+        <th class="text-end">Jasa</th>
+        <th class="text-end">Total</th>
+        <th class="col-usulan" style="text-align:right">Usulan SHR</th>
+      </tr>
+    </thead>
+    <tbody id="isi"></tbody>
+  </table>
+</div>
+
+<div id="msg">✅ Tersimpan!</div>
+
+<script>
+  var db = [];
+  var colors = {};
+  var palette = [{b:'#e3f2fd',t:'#0d47a1'},{b:'#f1f8e9',t:'#33691e'},{b:'#fff3e0',t:'#e65100'},{b:'#f3e5f5',t:'#4a148c'},{b:'#e0f2f1',t:'#004d40'}];
+
+  function load() {
+    google.script.run.withSuccessHandler(function(res) {
+      db = res;
+      var fObj = document.getElementById('fltr');
+      var uList = [];
+      for(var i=0; i<db.length; i++){
+        if(uList.indexOf(db[i].Unit_Kerja) === -1) uList.push(db[i].Unit_Kerja);
+      }
+      uList.sort().forEach(function(u, idx) {
+        colors[u] = palette[idx % palette.length];
+        var opt = document.createElement('option');
+        opt.value = u; opt.text = u;
+        fObj.appendChild(opt);
+      });
+      document.getElementById('loader').style.display = 'none';
+      tampil();
+    }).getData();
+  }
+
+  function formatIDR(v) {
+    if(!v || v === "") return "";
+    var num = v.toString().replace(/[^0-9]/g, '');
+    return Number(num).toLocaleString('id-ID');
+  }
+
+  function tampil() {
+    var s = document.getElementById('srch').value.toLowerCase();
+    var f = document.getElementById('fltr').value;
+    var html = '';
+    var filtered = db.filter(function(x) {
+      var n = (x.Nama || "").toLowerCase();
+      var u = (x.Unit_Kerja || "").toLowerCase();
+      return (n.indexOf(s) > -1 || u.indexOf(s) > -1) && (f === "" || x.Unit_Kerja === f);
+    });
+
+    document.getElementById('count').innerText = filtered.length;
+
+    for(var j=0; j<filtered.length; j++){
+      var item = filtered[j];
+      var c = colors[item.Unit_Kerja] || {b:'#eee', t:'#333'};
+      var valTampil = formatIDR(item.Usulan_SHR);
+      
+      html += '<tr>';
+      html += '<td style="text-align:center; color:#888">'+(j+1)+'</td>';
+      html += '<td><strong>'+(item.Nama || "")+'</strong></td>';
+      html += '<td><span class="unit-box" style="background:'+c.b+'; color:'+c.t+'">'+item.Unit_Kerja+'</span></td>';
+      html += '<td style="text-align:center; font-weight:bold">'+(item.Qty || 0)+'</td>';
+      html += '<td class="text-end">'+formatIDR(item.Setoran)+'</td>';
+      html += '<td class="text-end">'+formatIDR(item.Jumlah_SHR)+'</td>';
+      html += '<td class="text-end">'+formatIDR(item.Jasa_SHR)+'</td>';
+      html += '<td class="text-end"><strong style="color:#0056b3">'+formatIDR(item.Total)+'</strong></td>';
+      // Tambahkan class .nav-input dan data-index untuk navigasi enter
+      html += '<td class="col-usulan"><input type="text" class="inp-shr nav-input" data-idx="'+j+'" value="'+valTampil+'" onfocus="this.value=this.value.replace(/\\./g,\'\')" onblur="handleSimpan('+item.rowNum+', this)" onkeydown="handleEnter(event, '+j+')"></td>';
+      html += '</tr>';
+    }
+    document.getElementById('isi').innerHTML = html;
+  }
+
+  // Fungsi navigasi Enter
+  function handleEnter(e, currentIdx) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      var nextInput = document.querySelector('.nav-input[data-idx="' + (currentIdx + 1) + '"]');
+      if (nextInput) {
+        nextInput.focus();
+      } else {
+        // Jika sudah di baris terakhir, hilangkan fokus
+        document.activeElement.blur();
+      }
+    }
+  }
+
+  function handleSimpan(rowNum, el) {
+    var rawVal = el.value.replace(/[^0-9]/g, '');
+    el.value = formatIDR(rawVal);
+    
+    el.style.borderBottomColor = "#ffc107";
+    google.script.run.withSuccessHandler(function() {
+      el.style.borderBottomColor = "#28a745";
+      var m = document.getElementById('msg');
+      m.style.display = 'block';
+      setTimeout(function(){ m.style.display='none'; el.style.borderBottomColor='#0056b3'; }, 1500);
+    }).updateUsulan(rowNum, rawVal);
+  }
+
+  function reset() {
+    document.getElementById('srch').value = '';
+    document.getElementById('fltr').value = '';
+    tampil();
+  }
+
+  window.onload = load;
+</script>
+</body>
+</html>
